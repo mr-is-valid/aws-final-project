@@ -85,7 +85,15 @@ class ProfileService:
             profiles = []
             for row in cur.fetchall():
                 profile_id = row[0]
-                interests = json.loads(row[7]) if row[7] else []
+                if isinstance(row[7], (str, bytes, bytearray)):
+                    # It's a string, so we must parse it.
+                    interests = json.loads(row[7]) if row[7] else []
+                elif row[7] is not None:
+                    # It's already the Python object (list/dict), use it directly.
+                    interests = row[7]
+                else:
+                    # The value is None/Empty
+                    interests = []
                 
                 # Fetch photos
                 cur.execute(
